@@ -260,8 +260,13 @@ def _law_facts(query):
         if not ok:
             return []
         out = []
+        article = re.search(r"제?\s*(\d+)\s*조", q)
         for kws, text in LAW_FACTS:
-            if any(k in q for k in kws):
+            if article:
+                number = article.group(1)
+                if f"제{number}조" in kws:
+                    out.append(text)
+            elif any(k in q for k in kws):
                 out.append(text)
         return out
     except Exception:
