@@ -1,0 +1,132 @@
+{
+  "retention": [
+    {
+      "document": "인사기록카드·보육교직원관리대장 등",
+      "retention": "준영구",
+      "source": "2026 보육사업안내 본문",
+      "pdf_page": 92,
+      "printed_page": 84,
+      "status": "source_checked"
+    },
+    {
+      "document": "공사 관련 장부 및 증빙서류",
+      "retention": "10년",
+      "source": "2026 보육사업안내 본문",
+      "pdf_page": 92,
+      "printed_page": 84,
+      "status": "source_checked"
+    },
+    {
+      "document": "회계 관련 장부 및 증빙서류",
+      "retention": "5년",
+      "source": "2026 보육사업안내 본문",
+      "pdf_page": 92,
+      "printed_page": 84,
+      "status": "source_checked"
+    },
+    {
+      "document": "영유아 생활기록부",
+      "retention": "5년",
+      "source": "2026 보육사업안내 본문",
+      "pdf_page": 92,
+      "printed_page": 84,
+      "status": "source_checked"
+    },
+    {
+      "document": "출석 인정 특례 결석사유 증빙",
+      "retention": "5년",
+      "source": "2026 보육사업안내 본문",
+      "pdf_page": 92,
+      "printed_page": 84,
+      "status": "source_checked"
+    },
+    {
+      "document": "운영일지·이용신청자명부·이용아동연명부·보육계획안·보육일지",
+      "retention": "3년",
+      "source": "2026 보육사업안내 본문",
+      "pdf_page": 92,
+      "printed_page": 84,
+      "status": "source_checked"
+    },
+    {
+      "document": "입소우선순위 증빙서류",
+      "retention": "3년",
+      "source": "2026 보육사업안내 본문",
+      "pdf_page": 83,
+      "printed_page": 75,
+      "status": "source_checked"
+    },
+    {
+      "document": "기타 업무연락·통보·조회 기록",
+      "retention": "1년",
+      "source": "2026 보육사업안내 본문",
+      "pdf_page": 92,
+      "printed_page": 84,
+      "status": "source_checked"
+    },
+    {
+      "document": "CCTV 영상정보",
+      "retention": "60일 이상",
+      "source": "2026 보육사업안내 부록",
+      "pdf_page": 213,
+      "status": "source_checked",
+      "note": "열람 요청·사고 등 보존 필요 시 별도 기준 확인"
+    }
+  ],
+  "accounting": [
+    {
+      "task": "수입·지출 처리",
+      "evidence": "계좌입금 증빙, 수입·지출결의서, 해당 시 반납결의서",
+      "source": "2025 어린이집 재무회계 매뉴얼",
+      "printed_page": 9,
+      "pdf_page": 13,
+      "status": "source_checked_2025",
+      "note": "2026 지침 및 지역별 기준 대조 필요"
+    },
+    {
+      "task": "퇴직적립금 결산",
+      "evidence": "통장 사본, 예금잔액증명서",
+      "source": "2025 어린이집 재무회계 매뉴얼",
+      "printed_page": 57,
+      "pdf_page": 61,
+      "status": "source_checked_2025",
+      "note": "2026 지침 및 지역별 기준 대조 필요"
+    },
+    {
+      "task": "출장여비",
+      "evidence": "출장명령서, 복명서, 통행료 영수증 등 해당 자료",
+      "source": "2025 어린이집 재무회계 매뉴얼",
+      "printed_page": 63,
+      "pdf_page": 67,
+      "status": "source_checked_2025",
+      "note": "2026 지침 및 지역별 기준 대조 필요"
+    },
+    {
+      "task": "회의비",
+      "evidence": "지출 목적·일시·대상을 증빙할 자료",
+      "source": "2025 어린이집 재무회계 매뉴얼",
+      "printed_page": 70,
+      "pdf_page": 74,
+      "status": "source_checked_2025",
+      "note": "2026 지침 및 지역별 기준 대조 필요"
+    },
+    {
+      "task": "부모교육·행사",
+      "evidence": "보육과정 직접 관련성 및 관련 증빙 구비; 구체 증빙 종류는 추가 확인",
+      "source": "2025 어린이집 재무회계 매뉴얼",
+      "printed_page": 75,
+      "pdf_page": 79,
+      "status": "source_checked_2025",
+      "note": "2026 지침 및 지역별 기준 대조 필요"
+    },
+    {
+      "task": "시설 공사",
+      "evidence": "사업계획서, 공사 전후 사진, 견적서, 계약서, 전자세금계산서, 사업자등록증, 통장 사본 등",
+      "source": "2025 어린이집 재무회계 매뉴얼",
+      "printed_page": 91,
+      "pdf_page": 95,
+      "status": "source_checked_2025",
+      "note": "2026 지침 및 지역별 기준 대조 필요"
+    }
+  ]
+}

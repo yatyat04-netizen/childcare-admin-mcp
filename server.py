@@ -166,7 +166,7 @@ def _search_guidelines(query, topk=5, source_keyword=""):
                         score += best
                     if len(w) >= 2 and w in txt:
                         score += 2.0
-                if not any_match:
+                if not any_match or score < 3.0:
                     continue
                 scored.append((score, item))
             except Exception:
@@ -175,7 +175,7 @@ def _search_guidelines(query, topk=5, source_keyword=""):
         out = []
         for _score, item in scored[:topk]:
             snippet = re.sub(r"\s+", " ", item.get("text", "")).strip()
-            out.append({"source": item.get("source", "지침서"), "text": snippet[:500]})
+            out.append({"source": item.get("source", "지침서") + " | " + str(item.get("chunk_id", "")) + " (쪽수 미검증)", "text": snippet[:1200]})
         return out
     except Exception:
         return []
@@ -184,12 +184,13 @@ def _search_guidelines(query, topk=5, source_keyword=""):
 # ══════════════════════════════════════════════════════════════
 # 2. 법제처 법령 API (best-effort, 실패해도 절대 안 죽음)
 # ══════════════════════════════════════════════════════════════
-LAW_OC = os.environ.get("LAW_GO_KR_OC", "yatyat4542")
+LAW_OC = os.environ.get("LAW_GO_KR_OC", "")
 
 
 def _fetch_law_names(query, topk=5):
     """법제처 OPEN API로 관련 법령명을 조회. 어떤 경우에도 리스트 반환(예외 없음)."""
     try:
+        if not LAW_OC: return []
         import httpx
 
         url = "https://www.law.go.kr/DRF/lawSearch.do"
@@ -271,6 +272,7 @@ def _law_facts(query):
 def _fetch_law_article(query):
     """법제처 lawService로 영유아보육법 조문 본문을 best-effort 조회. 연결 안 되면 None(예외 없음)."""
     try:
+        if not LAW_OC: return None
         import re as _re
         import httpx
         q = str(query)
@@ -576,14 +578,14 @@ def search_law_and_guidelines(질의: str) -> str:
         parts = []
         facts = _known_facts(질의)
         if facts:
-            parts.append("[핵심 기준 — 자주 쓰는 고정 근거]")
+            parts.append("[핵심 기준 — 고정 참고자료, 최신성 별도 확인 필요]")
             for f in facts:
                 parts.append(f)
             parts.append("")
         law_arts = _law_facts(질의)
         live_art = _fetch_law_article(질의)
         if law_arts or live_art:
-            parts.append("[법령 조문 — 영유아보육법(현행, 검증)]")
+            parts.append("[법령 조문 — 고정 참고자료, 최신성 별도 확인 필요]")
             for a in law_arts:
                 parts.append(a)
             if live_art:
@@ -1062,6 +1064,48 @@ def guide_admin_procedure(업무: str) -> str:
 
 
 # ══════════════════════════════════════════════════════════════
+# V2: official live law discovery and article evidence.
+import law_client
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
+def discover_childcare_laws(query: str, category: str = "", page: int = 1, target: str = "eflaw", body_search: bool = False) -> str:
+    """법령명 또는 본문 검색. category만 지정하면 관련 핵심 법령군을 반환한다.
+    target: eflaw(시행일 기준 법령), admrul(행정규칙), ordin(자치법규).
+    검색 결과는 후보이며 적용 여부는 조문과 시행일을 확인해야 한다."""
+    if len(query)>200 or not 1<=page<=100:
+        return "검색 범위를 줄여 주세요."
+    if not query.strip():
+        return json.dumps({"status":"catalog","categories":law_client.CORE if not category else {category:law_client.CORE.get(category,[])}, "exhaustive":False}, ensure_ascii=False)
+    try:
+        return json.dumps({"status":"ok", **law_client.search(query,target,page,body_search)},ensure_ascii=False)
+    except (RuntimeError,ValueError) as e:
+        return json.dumps({"status":"unavailable","message":str(e)},ensure_ascii=False)
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
+def get_current_law_articles(law_id: str, article: str = "") -> str:
+    """discover_childcare_laws에서 얻은 시행일 기준 법령 일련번호로 조문·항·호 원문 조회.
+    article은 예: 24 또는 24의2. 미지정이면 처음 20개 조문만 반환."""
+    try:
+        result=law_client.articles(law_id,article or None)
+        total=len(result["articles"])
+        result["articles"]=result["articles"][:20]
+        return json.dumps({"status":"ok" if total else "not_found","total":total,**result},ensure_ascii=False)
+    except (RuntimeError,ValueError) as e:
+        return json.dumps({"status":"unavailable","message":str(e)},ensure_ascii=False)
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
+def lookup_document_evidence(query: str = "", category: str = "retention") -> str:
+    """원문 확인된 보존연한 및 회계 증빙 예시 조회. category: retention 또는 accounting.
+    2025 회계 자료는 최신 적용 기준과 대조 필요. 미등록 항목은 추정 금지."""
+    if category not in {"retention","accounting"}:
+        return "category는 retention 또는 accounting입니다."
+    with open(os.path.join(HERE,"data","verified_records.json"),encoding="utf-8") as f:
+        rows=json.load(f)[category]
+    if query.strip():
+        terms=query.split()
+        rows=[r for r in rows if any(t in (r.get("document","")+r.get("task","")) for t in terms)]
+    return json.dumps({"records":rows,"note":"원문 확인 범위 내 참고자료이며 미등록 항목은 별도 확인 필요. 개정·지역 기준 확인 필요."},ensure_ascii=False)
+
 if __name__ == "__main__":
     transport = os.environ.get("MCP_TRANSPORT", "stdio")
     if transport == "streamable-http":
