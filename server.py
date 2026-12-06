@@ -1093,6 +1093,19 @@ def get_current_law_articles(law_id: str, article: str = "") -> str:
     except (RuntimeError,ValueError) as e:
         return json.dumps({"status":"unavailable","message":str(e)},ensure_ascii=False)
 
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
+def lookup_document_evidence(query: str = "", category: str = "retention") -> str:
+    """원문 확인된 보존연한 및 회계 증빙 예시 조회. category: retention 또는 accounting.
+    2025 회계 자료는 최신 적용 기준과 대조 필요. 미등록 항목은 추정 금지."""
+    if category not in {"retention","accounting"}:
+        return "category는 retention 또는 accounting입니다."
+    with open(os.path.join(HERE,"data","verified_records.json"),encoding="utf-8") as f:
+        rows=json.load(f)[category]
+    if query.strip():
+        terms=query.split()
+        rows=[r for r in rows if any(t in (r.get("document","")+r.get("task","")) for t in terms)]
+    return json.dumps({"records":rows,"note":"원문 확인 범위 내 참고자료이며 미등록 항목은 별도 확인 필요. 개정·지역 기준 확인 필요."},ensure_ascii=False)
+
 if __name__ == "__main__":
     transport = os.environ.get("MCP_TRANSPORT", "stdio")
     if transport == "streamable-http":
