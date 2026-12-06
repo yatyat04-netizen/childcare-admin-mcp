@@ -906,6 +906,13 @@ def guide_labor(질문: str) -> str:
         hits = _search_guidelines(질문, topk=3)
         law_names = _fetch_law_names(질문)
         parts = ["[노무·고용보험 안내]  질문: " + str(질문)]
+
+        law_text = _fetch_law_article(질문)
+
+        if law_text:
+            parts.append("\n[법제처 법령 조회 결과]")
+            parts.append(law_text)
+
         if hits:
             parts.append("\n[보육사업안내 근거]")
             for h in hits:
@@ -913,7 +920,7 @@ def guide_labor(질문: str) -> str:
         if law_names:
             parts.append("\n\n[관련 법령 (법제처 국가법령정보)]")
             for n in law_names:
-                parts.append("- " + n)
+            parts.append("- " + n)
         parts.append("\n\n[참고 법령군] " + LAW_LIST_LABOR)
         parts.append(
             "\n\n[답변 형식 — 호스트 AI]\n"
