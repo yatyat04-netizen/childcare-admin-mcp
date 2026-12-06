@@ -274,20 +274,37 @@ def _law_facts(query):
 
 
 def _fetch_law_article(query):
-    """법제처 lawService로 영유아보육법 조문 본문을 best-effort 조회. 연결 안 되면 None(예외 없음)."""
-    try:
+    """법제처 API를 이용하여 어린이집 관련 법령의 조문을 조회한다."""
+  try:
         import re as _re
         import httpx
         q = str(query)
-        if "영유아보육" not in q and "보육법" not in q:
+        laws = ["영유아보육법 시행규칙","영유아보육법 시행령","사회복지법인 및 사회복지시설 재무·회계 규칙","근로기준법 시행규칙","근로기준법 시행령", "개인정보 보호법 시행령","남녀고용평등과 일·가정 양립 지원에 관한 법률",
+                "감염병의 예방 및 관리에 관한 법률","근로자퇴직급여 보장법","영유아보육법","근로기준법","사회복지사업법","개인정보 보호법","아동복지법","산업안전보건법","식품위생법","최저임금법"]
+        normalized = _re.sub(r"\s+", "", q)
+        law_name = next(
+            (law for law in laws
+             if _re.sub(r"\s+", "", law) in normalized),
+            None
+        )
+
+        if not law_name:
             return None
-        m = _re.search(r"제?\s*(\d+)\s*조", q)
+
+        m = _re.search(r"제?\s*(\d+)\s*조(?:\s*의\s*(\d+))?", q)
         if not m:
             return None
-        jo = "%06d" % (int(m.group(1)) * 100)   # 제n조 → n00 (6자리)
+          
+        article = int(m.group(1))
+        sub_article = int(m.group(2) or 0)
+    
+        if not 1 <= article <= 9999 or not 0 <= sub_article <= 99:
+            return None
+
+        jo = f"{article:04d}{sub_article:02d}"   # 제n조 → n00 (6자리)
         url = "https://www.law.go.kr/DRF/lawService.do"
         params = {"OC": LAW_OC, "target": "law", "type": "JSON",
-                  "LM": "영유아보육법", "JO": jo}
+                  "LM": law_name, "JO": jo}
         r = httpx.get(url, params=params, timeout=2.5)
         if r.status_code != 200:
             return None
